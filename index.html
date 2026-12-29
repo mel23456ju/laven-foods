@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laven Foods</title>
+<meta name="description" content="Laven Foods — Receitas especiais para transformar seus momentos. Descubra receitas deliciosas de bolos, tortas, sobremesas, lanches e pratos especiais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+tailwind.config={theme:{extend:{colors:{choco:{900:'#32190F',800:'#3D2015',700:'#4A2A1C',600:'#5C3A28'},gold:{500:'#C69A52',400:'#D4AD6E',300:'#E0C08A',200:'#EDD8B0'},cream:{100:'#F8F3EA',200:'#F0E8D8',300:'#E5D9C5'},warm:{500:'#A77B55',400:'#B89470',300:'#C9AD8B'}},fontFamily:{display:['Playfair Display','Georgia','serif'],body:['Inter','system-ui','sans-serif']}}}}
+</script>
+<style>
+:root{--choco:#32190F;--gold:#C69A52;--cream:#F8F3EA;--warm:#A77B55;color-scheme:light}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;color:#32190F;background:#F8F3EA;margin:0}
+h1,h2,h3,h4{font-family:'Playfair Display',Georgia,serif;text-wrap:balance}
+*{box-sizing:border-box}
+::selection{background:#C69A52;color:#fff}
+.fade-in{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.fade-in.visible{opacity:1;transform:translateY(0)}
+.card-hover{transition:transform .35s ease,box-shadow .35s ease}
+.card-hover:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(50,25,15,.12)}
+.img-zoom{overflow:hidden}
+.img-zoom img{transition:transform .6s ease}
+.img-zoom:hover img{transform:scale(1.06)}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#C69A52,#D4AD6E);z-index:100;transition:width .1s linear}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(198,154,82,.5)}50%{box-shadow:0 0 0 12px rgba(198,154,82,0)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+.shimmer-text{background:linear-gradient(90deg,#C69A52 0%,#EDD8B0 50%,#C69A52 100%);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shimmer 3s linear infinite}
+.menu-anim{animation:slideDown .3s ease}
+.btn-gold{background:#C69A52;color:#fff;transition:all .3s ease}
+.btn-gold:hover{background:#A77B55;transform:translateY(-1px);box-shadow:0 4px 16px rgba(198,154,82,.35)}
+.btn-outline{border:2px solid #C69A52;color:#C69A52;transition:all .3s ease}
+.btn-outline:hover{background:#C69A52;color:#fff}
+.checklist-item.checked{text-decoration:line-through;opacity:.55}
+@media print{nav,.no-print{display:none!important}.print-only{display:block!important}}
+.print-only{display:none}
+input[type="checkbox"]{accent-color:#C69A52}
+.step-active{background:linear-gradient(135deg,#C69A52 0%,#D4AD6E 100%);color:#fff}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const RECIPES=[
+{id:1,slug:"cachorro-quente-caseiro",name:"Cachorro-Quente Caseiro",category:"lanches",categoryLabel:"Lanches",desc:"Um clássico irresistível, feito em casa com molho caseiro e todos os complementos que você ama.",img:"https://images.unsplash.com/photo-1612392062126-2f1d4dee6b41?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1612392062126-2f1d4dee6b41?w=1200&q=80",prepTime:"15 min",cookTime:"20 min",servings:"8 porções",difficulty:"Fácil",ingredients:["8 pães de cachorro-quente","8 salsichas","1 cebola picada","2 tomates picados","1 sachê de molho de tomate","1 colher de óleo","Milho e ervilha a gosto","Batata palha","Sal e temperos a gosto"],steps:["Refogue a cebola no óleo até ficar translúcida.","Acrescente os tomates e deixe refogar por 3 minutos.","Adicione o molho de tomate e os temperos.","Coloque as salsichas e cozinhe até ficarem bem aquecidas e incorporarem o molho.","Abra os pães, coloque as salsichas com molho e finalize com milho, ervilha e batata palha."],tips:["Use salsichas de boa qualidade para melhor sabor.","Toste levemente os pães na chapa para ficarem crocantes.","Acrescente mostarda e ketchup para complementar."],substitutions:["Pão de hot dog pode ser substituído por pão francês.","Salsichas podem ser trocadas por linguiça calabresa fina."],storage:"Consuma imediatamente. O molho pode ser armazenado em geladeira por até 2 dias."},
+{id:2,slug:"hamburguer-artesanal",name:"Hambúrguer Artesanal",category:"lanches",categoryLabel:"Lanches",desc:"Suculento, bem temperado e com aquele queijo derretido perfeito. Melhor que delivery.",img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1200&q=80",prepTime:"15 min",cookTime:"10 min",servings:"4 porções",difficulty:"Fácil",ingredients:["500 g de carne moída com aproximadamente 20% de gordura","Sal a gosto","Pimenta-do-reino","4 pães de hambúrguer","4 fatias de queijo cheddar","Alface","Tomate","Cebola","Molho de sua preferência"],steps:["Divida a carne em quatro porções iguais.","Modele os hambúrgueres sem compactar demais.","Tempere com sal e pimenta.","Aqueça uma frigideira e grelhe os hambúrgueres até atingirem o ponto seguro de cocção.","Coloque o queijo por cima para derreter.","Doure levemente os pães.","Monte com molho, carne, queijo, alface, tomate e cebola."],tips:["Use carne com pelo menos 20% de gordura para manter a suculência.","Não pressione o hambúrguer com a espátula durante o cozimento.","Deixe o queijo derreter com a frigideira tampada."],substitutions:["Carne moída pode ser misturada com bacon moído.","Pão brioche dá um toque gourmet."],storage:"Consuma imediatamente. Hambúrgueres crus podem ser congelados por até 3 meses."},
+{id:3,slug:"pizza-caseira",name:"Pizza Caseira",category:"lanches",categoryLabel:"Lanches",desc:"Massa crocante por fora, macia por dentro. Uma pizza de verdade, feita com suas próprias mãos.",img:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&q=80",prepTime:"30 min",cookTime:"20 min",servings:"8 fatias",difficulty:"Médio",ingredients:["500 g de farinha de trigo","10 g de fermento biológico seco","300 ml de água morna","2 colheres de azeite","1 colher de açúcar","1 colher de chá de sal","Molho de tomate","Mussarela","Tomate e orégano"],steps:["Misture o fermento, açúcar e água e aguarde ativar.","Acrescente a farinha, o azeite e o sal.","Sove por 10 minutos até obter uma massa lisa e elástica.","Deixe descansar coberta até dobrar de volume (cerca de 1 hora).","Abra a massa e coloque em uma forma untada.","Adicione molho, queijo e os ingredientes escolhidos.","Asse em forno preaquecido a 220 °C por 15 a 20 minutos até dourar."],tips:["Pré-aqueça bem o forno para uma massa crocante.","Use uma pedra de pizza se tiver para resultado profissional.","Adicione os ingredientes frescos após assar."],substitutions:["Farinha integral pode substituir parte da farinha branca.","Mussarela de búfala eleva o sabor."],storage:"A massa crua pode ser refrigerada por até 24 horas. Pizza pronta deve ser consumida no dia."},
+{id:4,slug:"pastel-crocante",name:"Pastel Crocante",category:"lanches",categoryLabel:"Lanches",desc:"Massa finíssima e crocante, recheio generoso. O pastel de feira que todo mundo ama.",img:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=1200&q=80",prepTime:"30 min",cookTime:"15 min",servings:"15 unidades",difficulty:"Médio",ingredients:["500 g de farinha de trigo","200 ml de água","2 colheres de óleo","1 colher de vinagre","1 colher de chá de sal","Recheio de carne moída ou queijo","Óleo para fritar"],steps:["Misture os ingredientes da massa até formar uma bola.","Sove até ficar homogênea e lisa.","Deixe descansar por 20 minutos coberta com um pano.","Abra a massa bem fina com um rolo.","Recheie generosamente e feche as bordas pressionando com um garfo.","Frite em óleo quente (180 °C) até dourar dos dois lados."],tips:["O vinagre deixa a massa mais crocante.","Frite poucos pastéis por vez para manter a temperatura do óleo.","Escorra em papel toalha antes de servir."],substitutions:["Massa pode ser feita com cachaça no lugar do vinagre.","Recheio pode variar: palmito, frango, pizza."],storage:"Pastéis prontos devem ser consumidos imediatamente. A massa crua dura até 2 dias refrigerada."},
+{id:5,slug:"bolo-de-chocolate-fofinho",name:"Bolo de Chocolate Fofinho",category:"bolos",categoryLabel:"Bolos e Doces",desc:"Úmido, fofinho e irresistível. O bolo de chocolate que é puro conforto em cada fatia.",img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1200&q=80",prepTime:"15 min",cookTime:"40 min",servings:"12 fatias",difficulty:"Fácil",ingredients:["3 ovos","2 xícaras de farinha de trigo","1 e 1/2 xícara de açúcar","1 xícara de chocolate em pó","1 xícara de leite","1/2 xícara de óleo","1 colher de sopa de fermento químico"],steps:["Bata os ovos, o açúcar e o óleo até obter um creme claro.","Acrescente o leite e o chocolate em pó e misture bem.","Adicione a farinha de trigo aos poucos, mexendo delicadamente.","Misture até formar uma massa homogênea e sem grumos.","Incorpore o fermento delicadamente com movimentos envolventes.","Despeje em forma untada e enfarinhada.","Asse a 180 °C por aproximadamente 35 a 45 minutos ou até passar no teste do palito."],tips:["Use chocolate em pó de boa qualidade (50% cacau).","Não abra o forno nos primeiros 25 minutos.","Adicione uma pitada de café solúvel para intensificar o sabor do chocolate."],substitutions:["Leite pode ser substituído por leite vegetal.","Óleo pode ser trocado por manteiga derretida para mais sabor."],storage:"Conserve em recipiente fechado por até 3 dias em temperatura ambiente ou 5 dias refrigerado."},
+{id:6,slug:"bolo-de-cenoura-com-cobertura",name:"Bolo de Cenoura com Cobertura de Chocolate",category:"bolos",categoryLabel:"Bolos e Doces",desc:"O queridinho brasileiro com aquela cobertura brilhante e irresistível.",img:"https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=1200&q=80",prepTime:"20 min",cookTime:"40 min",servings:"12 fatias",difficulty:"Fácil",ingredients:["3 cenouras médias","3 ovos","1 xícara de óleo","2 xícaras de açúcar","2 e 1/2 xícaras de farinha de trigo","1 colher de sopa de fermento"],cobertura:["4 colheres de chocolate em pó","1 colher de manteiga","1/2 xícara de açúcar","1/2 xícara de leite"],steps:["Bata no liquidificador as cenouras descascadas, os ovos e o óleo até ficar liso.","Acrescente o açúcar e bata novamente por 1 minuto.","Transfira para uma tigela e incorpore a farinha peneirada.","Acrescente o fermento e misture com movimentos suaves.","Despeje em forma untada e enfarinhada.","Asse a 180 °C por aproximadamente 40 minutos.","Para a cobertura, misture todos os ingredientes em uma panela em fogo médio.","Mexa sem parar até engrossar e ficar brilhante.","Espalhe sobre o bolo ainda morno."],tips:["Peneire a farinha para um bolo mais leve.","A cobertura deve ser vertida sobre o bolo morno para aderir melhor.","Use cenouras frescas e bem alaranjadas."],substitutions:["Cenoura pode ser parcialmente substituída por abóbora.","Cobertura pode levar creme de leite para ficar mais cremosa."],storage:"Conserve coberto em temperatura ambiente por até 3 dias."},
+{id:7,slug:"bolo-de-milho-cremoso",name:"Bolo de Milho Cremoso",category:"bolos",categoryLabel:"Bolos e Doces",desc:"Cremoso, perfumado e com aquele sabor de fazenda. Perfeito para o café da tarde.",img:"https://images.unsplash.com/photo-1517427294546-5aa121f68e8a?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1517427294546-5aa121f68e8a?w=1200&q=80",prepTime:"15 min",cookTime:"50 min",servings:"10 fatias",difficulty:"Fácil",ingredients:["1 lata de milho-verde escorrido","3 ovos","1 lata de leite (use a lata como medida)","1 lata de açúcar","1/2 lata de óleo","1 lata de fubá","1 colher de sopa de fermento","50 g de queijo ralado"],steps:["Bata o milho, os ovos, o leite, o açúcar e o óleo no liquidificador.","Acrescente o fubá e o queijo ralado.","Bata até ficar completamente homogêneo.","Adicione o fermento e pulse apenas para misturar.","Despeje em forma untada.","Asse a 180 °C por aproximadamente 40 a 50 minutos, até dourar e firmar."],tips:["O queijo ralado adiciona sabor e textura ao bolo.","Teste com um palito no centro antes de retirar.","Sirva morno para sentir a cremosidade."],substitutions:["Fubá pode ser fino ou médio conforme preferência.","Queijo parmesão pode substituir o queijo minas."],storage:"Mantenha refrigerado por até 4 dias em recipiente fechado."},
+{id:8,slug:"bolo-de-leite-fofinho",name:"Bolo de Leite Fofinho",category:"bolos",categoryLabel:"Bolos e Doces",desc:"Simples, macio e com sabor puro de casa. O bolo perfeito para qualquer ocasião.",img:"https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=1200&q=80",prepTime:"15 min",cookTime:"35 min",servings:"12 fatias",difficulty:"Fácil",ingredients:["3 ovos","2 xícaras de açúcar","3 xícaras de farinha de trigo","2 xícaras de leite","3 colheres de manteiga","1 colher de sopa de fermento"],steps:["Bata os ovos, o açúcar e a manteiga derretida até ficar cremoso.","Adicione a farinha de trigo aos poucos, alternando com o leite.","Acrescente o leite restante e misture até formar uma massa lisa.","Misture até obter consistência homogênea.","Incorpore o fermento com movimentos suaves.","Despeje em forma untada e enfarinhada.","Asse a 180 °C até dourar e passar no teste do palito (cerca de 35 minutos)."],tips:["A manteiga em temperatura ambiente facilita a mistura.","Não bata demais após adicionar a farinha.","Pode ser servido com calda de frutas ou açúcar de confeiteiro."],substitutions:["Manteiga pode ser trocada por margarina.","Leite integral dá mais maciez."],storage:"Conserve em recipiente fechado por até 3 dias em temperatura ambiente."},
+{id:9,slug:"torta-de-morango-com-creme",name:"Torta de Morango com Creme",category:"tortas",categoryLabel:"Tortas",desc:"Elegante, fresca e delicada. Uma torta de confeitaria feita na sua cozinha.",img:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=1200&q=80",prepTime:"30 min",cookTime:"25 min",servings:"10 fatias",difficulty:"Médio",ingredients:["2 xícaras de farinha de trigo","100 g de manteiga gelada","1/2 xícara de açúcar","1 ovo"],creme:["500 ml de leite","1 lata de leite condensado","2 gemas","2 colheres de amido de milho","1 colher de chá de baunilha"],coberturaFruta:["2 caixas de morangos frescos","Gelatina de brilho para confeitaria"],steps:["Misture a farinha, a manteiga, o açúcar e o ovo até formar uma massa arenosa.","Forre uma forma de torta com fundo removível, pressionando com os dedos.","Fure o fundo com um garfo e asse a 180 °C até dourar (cerca de 20 minutos).","Em uma panela, misture o leite, leite condensado, gemas e amido.","Cozinhe mexendo continuamente em fogo médio até engrossar.","Acrescente a baunilha, misture e deixe esfriar.","Coloque o creme sobre a massa assada e fria.","Distribua os morangos higienizados e cortados sobre o creme.","Finalize com gelatina de brilho preparada conforme a embalagem.","Leve à geladeira por pelo menos 3 horas antes de servir."],tips:["Escolha morangos firmes e bem vermelhos.","A gelatina de brilho dá aspecto profissional à torta.","Sirva bem gelada para melhor textura."],substitutions:["Morangos podem ser trocados por frutas vermelhas variadas.","Leite condensado pode ser substituído por creme de confeiteiro."],storage:"Mantenha refrigerada por até 2 dias. Decore com morangos no dia de servir."},
+{id:10,slug:"torta-salgada-de-frango",name:"Torta Salgada de Frango",category:"tortas",categoryLabel:"Tortas",desc:"Massa leve e recheio cremoso de frango. Perfeita para reuniões e almoços em família.",img:"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=1200&q=80",prepTime:"25 min",cookTime:"40 min",servings:"8 porções",difficulty:"Fácil",ingredients:["3 ovos","2 xícaras de leite","1/2 xícara de óleo","2 xícaras de farinha de trigo","1 colher de sopa de fermento","1 colher de chá de sal"],recheio:["500 g de frango cozido e desfiado","1 cebola picada","2 tomates picados","Milho","Ervilha","Requeijão","Temperos a gosto"],steps:["Refogue a cebola, o tomate e o frango desfiado até dourar.","Acrescente o milho, a ervilha e o requeijão e misture bem.","No liquidificador, bata os ovos, leite, óleo, farinha e sal.","Adicione o fermento por último e pulse para incorporar.","Despeje metade da massa em uma forma untada.","Distribua todo o recheio por cima.","Cubra com o restante da massa.","Asse a 180 °C por aproximadamente 40 minutos ou até dourar."],tips:["O frango pode ser temperado com cúrcuma e páprica para mais cor.","A massa de liquidificador é prática e fica leve.","Sirva com salada verde."],substitutions:["Frango pode ser trocado por atum ou palmito.","Requeijão pode ser substituído por cream cheese."],storage:"Mantenha refrigerada por até 3 dias. Reaqueça no forno."},
+{id:11,slug:"torta-de-limao",name:"Torta de Limão",category:"tortas",categoryLabel:"Tortas",desc:"Refrescante, cremosa e com base crocante. Uma das sobremesas mais amadas do Brasil.",img:"https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=1200&q=80",prepTime:"20 min",cookTime:"10 min",servings:"10 fatias",difficulty:"Fácil",ingredients:["200 g de biscoito maisena","100 g de manteiga derretida","1 lata de leite condensado","1 caixa de creme de leite","Suco de 3 limões","Raspas de limão para decorar"],steps:["Triture os biscoitos até obter uma farofa fina.","Misture com a manteiga derretida até ficar úmida.","Forre o fundo e as laterais de uma forma de fundo removível.","Asse a base por aproximadamente 10 minutos a 180 °C e deixe esfriar.","Em uma tigela, misture o leite condensado, o creme de leite e o suco de limão.","Mexa até obter um creme firme e liso.","Despeje o creme sobre a base já fria.","Finalize com raspas de limão.","Leve à geladeira por pelo menos 4 horas antes de servir."],tips:["Use limão tahiti para melhor acidez.","Não substitua por limão em garrafa — o fresco faz diferença.","Decore com chantilly e raspas na hora de servir."],substitutions:["Biscoito maisena pode ser trocado por biscoito de coco.","Limão pode ser substituído por maracujá."],storage:"Mantenha refrigerada por até 3 dias. Sirva sempre gelada."},
+{id:12,slug:"torta-de-frango-com-requeijao",name:"Torta de Frango com Requeijão",category:"tortas",categoryLabel:"Tortas",desc:"Cremosa e reconfortante, com requeijão que derrete na boca. Ideal para o dia a dia.",img:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200&q=80",prepTime:"25 min",cookTime:"35 min",servings:"8 porções",difficulty:"Fácil",ingredients:["3 ovos","2 xícaras de leite","1/2 xícara de óleo","2 xícaras de farinha","1 colher de fermento","Sal a gosto"],recheio:["500 g de frango desfiado","200 g de requeijão cremoso","1 cebola","1 tomate","Milho","Temperos a gosto"],steps:["Prepare o recheio refogando a cebola e o frango com temperos.","Acrescente o tomate picado e o milho.","Desligue e misture o requeijão cremoso.","Bata no liquidificador os ovos, leite, óleo, farinha e sal.","Adicione o fermento e pulse brevemente.","Coloque metade da massa em forma untada.","Distribua o recheio sobre a massa.","Cubra com o restante da massa.","Asse a 180 °C por 35 minutos ou até dourar."],tips:["Use frango de peito para um recheio mais magro.","O requeijão pode ser aquecido antes de misturar para facilitar.","Polvilhe orégano sobre a torta antes de assar."],substitutions:["Requeijão pode ser trocado por catupiry.","Frango pode ser substituído por carne moída."],storage:"Refrigere por até 3 dias. Reaqueça coberta com papel alumínio."},
+{id:13,slug:"pudim-de-leite-condensado",name:"Pudim de Leite Condensado",category:"sobremesas",categoryLabel:"Sobremesas",desc:"O clássico que nunca sai de moda. Cremoso, com calda caramelada perfeita.",img:"https://images.unsplash.com/photo-1620146344904-eeb988c27c18?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1620146344904-eeb988c27c18?w=1200&q=80",prepTime:"15 min",cookTime:"90 min",servings:"10 porções",difficulty:"Médio",ingredients:["1 lata de leite condensado","2 medidas da lata de leite","3 ovos","1 xícara de açúcar para a calda","1/2 xícara de água quente"],steps:["Derreta o açúcar em uma panela em fogo médio até formar um caramelo dourado.","Acrescente cuidadosamente a água quente (cuidado com respingos).","Mexa até dissolver e espalhe a calda em uma forma de pudim com furo no centro.","No liquidificador, bata o leite condensado, o leite e os ovos por 2 minutos.","Despeje a mistura sobre a calda na forma.","Cubra com papel-alumínio.","Asse em banho-maria a 180 °C por aproximadamente 1 hora e 30 minutos.","Verifique o ponto com um palito — deve sair limpo.","Deixe esfriar completamente e leve à geladeira por pelo menos 6 horas.","Desenforme gelado em um prato de servir."],tips:["O banho-maria é essencial para uma textura cremosa.","Não agite a forma após colocar no forno.","Quanto mais tempo na geladeira, melhor a textura."],substitutions:["Leite pode ser substituído por leite de coco para uma versão tropical.","Adicione raspas de laranja para um toque cítrico."],storage:"Mantenha refrigerado por até 5 dias coberto."},
+{id:14,slug:"mousse-de-maracuja",name:"Mousse de Maracujá",category:"sobremesas",categoryLabel:"Sobremesas",desc:"Leve, aerada e com a acidez perfeita do maracujá. Uma sobremesa que encanta.",img:"https://images.unsplash.com/photo-1587314168485-3236d6710814?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1587314168485-3236d6710814?w=1200&q=80",prepTime:"10 min",cookTime:"—",servings:"6 taças",difficulty:"Fácil",ingredients:["1 lata de leite condensado","1 caixa de creme de leite","200 ml de suco concentrado de maracujá","Polpa de maracujá fresco para decorar"],steps:["Coloque o leite condensado no liquidificador.","Acrescente o creme de leite.","Adicione o suco de maracujá concentrado.","Bata por 2 minutos até obter consistência cremosa e homogênea.","Distribua em taças individuais.","Leve à geladeira por pelo menos 3 horas para firmar.","Decore com a polpa fresca da fruta na hora de servir."],tips:["Use suco concentrado para um sabor mais intenso.","Sirva em taças transparentes para uma apresentação elegante.","Adicione uma folhinha de hortelã para decorar."],substitutions:["Maracujá pode ser substituído por manga.","Creme de leite pode ser trocado por creme de leite fresco batido."],storage:"Mantenha refrigerado por até 3 dias."},
+{id:15,slug:"pave-de-chocolate",name:"Pavê de Chocolate",category:"sobremesas",categoryLabel:"Sobremesas",desc:"Camadas generosas de creme e biscoito. A sobremesa que é puro luxo na mesa.",img:"https://images.unsplash.com/photo-1551024506-0bccd828d307?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1551024506-0bccd828d307?w=1200&q=80",prepTime:"30 min",cookTime:"10 min",servings:"10 porções",difficulty:"Fácil",ingredients:["1 pacote de biscoito maisena","1 lata de leite condensado","500 ml de leite","2 colheres de amido de milho","3 colheres de chocolate em pó","1 caixa de creme de leite","Leite para umedecer os biscoitos"],steps:["Em uma panela, misture o leite condensado, o leite, o amido e o chocolate em pó.","Leve ao fogo médio mexendo sem parar até engrossar e soltar do fundo.","Desligue o fogo e misture o creme de leite delicadamente.","Umedeça os biscoitos no leite (não deixe encharcados).","Em uma travessa, faça uma camada de biscoitos umedecidos.","Cubra com uma camada de creme de chocolate.","Repita as camadas alternando biscoitos e creme.","Finalize com creme e decore com raspas de chocolate.","Leve à geladeira por pelo menos 4 horas para firmar."],tips:["Umedeça os biscoitos rapidamente — não os deixe encharcados.","Faça pelo menos 3 camadas para uma montagem generosa.","Decore com cacau em pó peneirado."],substitutions:["Biscoito maisena pode ser trocado por champanhe.","Adicione pedaços de brownie entre as camadas."],storage:"Mantenha refrigerado por até 3 dias."},
+{id:16,slug:"brigadeiro-gourmet",name:"Brigadeiro Gourmet",category:"sobremesas",categoryLabel:"Sobremesas",desc:"Feito com chocolate nobre, cremoso e sofisticado. O doce brasileiro elevado ao nível gourmet.",img:"https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?w=1200&q=80",prepTime:"10 min",cookTime:"15 min",servings:"30 unidades",difficulty:"Fácil",ingredients:["1 lata de leite condensado","1 caixa de creme de leite","100 g de chocolate meio amargo picado","1 colher de manteiga sem sal","Granulado nobre para finalizar"],steps:["Coloque o leite condensado, o creme de leite, a manteiga e o chocolate em uma panela.","Leve ao fogo baixo mexendo continuamente.","Mexa sem parar até o brigadeiro soltar do fundo da panela.","O ponto ideal é quando forma uma bola que não gruda.","Transfira para um prato untado com manteiga.","Deixe esfriar completamente (cerca de 2 horas).","Com as mãos untadas, enrole em pequenas bolas.","Passe no granulado nobre e coloque em forminhas."],tips:["Use chocolate de boa qualidade (mínimo 50% cacau).","O fogo baixo é essencial para não queimar.","Unte as mãos com manteiga para enrolar mais facilmente."],substitutions:["Chocolate meio amargo pode ser trocado por chocolate ao leite.","Granulado pode ser substituído por pistache triturado ou coco."],storage:"Conserve em recipiente fechado na geladeira por até 5 dias."},
+{id:17,slug:"lasanha-a-bolonhesa",name:"Lasanha à Bolonhesa",category:"especiais",categoryLabel:"Receitas Especiais",desc:"Camadas generosas de massa, molho e queijo. Um prato completo que reúne a família.",img:"https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=1200&q=80",prepTime:"30 min",cookTime:"45 min",servings:"8 porções",difficulty:"Médio",ingredients:["500 g de massa para lasanha","500 g de carne moída","1 sachê de molho de tomate","1 cebola","2 dentes de alho","300 g de mussarela fatiada","200 g de presunto fatiado","500 ml de molho branco","Queijo parmesão ralado","Sal e temperos a gosto"],steps:["Refogue a cebola e o alho picados no azeite.","Acrescente a carne moída e cozinhe completamente, desfazendo os grumos.","Adicione o molho de tomate, temperos e deixe apurar por 10 minutos.","Prepare o molho branco (ou use pronto).","Em um refratário untado, coloque uma camada fina de molho.","Adicione uma camada de massa, molho de carne, presunto e mussarela.","Repita as camadas até acabar os ingredientes.","Finalize com molho branco e queijo parmesão ralado generosamente.","Cubra com papel alumínio e asse a 200 °C por 30 minutos.","Retire o alumínio e asse por mais 15 minutos para gratinar."],tips:["Cozinhe a massa previamente se não for do tipo pré-cozida.","Deixe descansar 10 minutos antes de cortar para firmar.","Use molho branco caseiro para melhor resultado."],substitutions:["Carne moída pode ser trocada por frango desfiado.","Molho branco caseiro eleva a qualidade."],storage:"Refrigere por até 3 dias. Congele por até 2 meses. Reaqueça coberta no forno."},
+{id:18,slug:"escondidinho-de-carne-moida",name:"Escondidinho de Carne Moída",category:"especiais",categoryLabel:"Receitas Especiais",desc:"Purê cremoso, carne saborosa e queijo gratinado. Puro conforto em forma de prato.",img:"https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=1200&q=80",prepTime:"30 min",cookTime:"30 min",servings:"6 porções",difficulty:"Médio",ingredients:["500 g de carne moída","1 kg de batatas","2 colheres de manteiga","1/2 xícara de leite","1 cebola","2 dentes de alho","200 g de mussarela","Sal e temperos a gosto"],steps:["Cozinhe as batatas descascadas em água com sal até ficarem bem macias.","Escorra e amasse ainda quentes, misturando com a manteiga e o leite até ficar cremoso.","Em uma frigideira, refogue a cebola e o alho no azeite.","Acrescente a carne moída e cozinhe completamente.","Tempere a gosto e deixe secar o excesso de líquido.","Em um refratário untado, espalhe metade do purê de batatas.","Distribua a carne moída temperada por cima.","Cubra com o restante do purê de batatas.","Finalize com fatias de mussarela.","Leve ao forno a 200 °C por 20 minutos ou até gratinar."],tips:["Amasse as batatas ainda quentes para evitar grumos.","Use noz-moscada no purê para um sabor especial.","Gratine nos últimos minutos com o forno na função grill."],substitutions:["Batatas podem ser substituídas por mandioca ou mandioquinha.","Carne moída pode ser trocada por carne seca desfiada."],storage:"Refrigere por até 3 dias. Congele em porções por até 2 meses."},
+{id:19,slug:"fricasse-de-frango",name:"Fricassê de Frango",category:"especiais",categoryLabel:"Receitas Especiais",desc:"Cremoso, prático e irresistível. Um prato que é sucesso garantido em qualquer mesa.",img:"https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?w=1200&q=80",prepTime:"20 min",cookTime:"25 min",servings:"6 porções",difficulty:"Fácil",ingredients:["500 g de frango cozido e desfiado","1 lata de milho escorrido","1 caixa de creme de leite","1 copo de requeijão cremoso","200 g de mussarela","Batata palha","1 cebola","Temperos a gosto"],steps:["No liquidificador, bata o milho, o creme de leite e o requeijão até ficar cremoso.","Em uma panela, refogue a cebola até dourar.","Acrescente o frango desfiado e os temperos.","Despeje o creme batido sobre o frango.","Misture bem e cozinhe até aquecer e engrossar levemente.","Transfira para um refratário.","Cubra com fatias de mussarela.","Leve ao forno a 200 °C até a mussarela gratinar e borbulhar.","Retire do forno e finalize com batata palha abundante."],tips:["Use peito de frango cozido em caldo temperado para mais sabor.","A batata palha deve ser colocada na hora de servir para manter a crocância.","Sirva com arroz branco."],substitutions:["Frango pode ser substituído por camarão.","Requeijão pode ser trocado por cream cheese."],storage:"Refrigere sem a batata palha por até 2 dias."},
+{id:20,slug:"arroz-de-forno-cremoso",name:"Arroz de Forno Cremoso",category:"especiais",categoryLabel:"Receitas Especiais",desc:"O arroz que sobrou transformado em um prato gratinado incrível. Zero desperdício, puro sabor.",img:"https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800&q=80",imgLarge:"https://images.unsplash.com/photo-1512058564366-18510be2db19?w=1200&q=80",prepTime:"15 min",cookTime:"25 min",servings:"6 porções",difficulty:"Fácil",ingredients:["3 xícaras de arroz cozido","200 g de presunto picado","200 g de mussarela","1 lata de milho escorrido","1 cenoura ralada","1 caixa de creme de leite","1 copo de requeijão","Queijo parmesão ralado","Temperos a gosto"],steps:["Em uma tigela grande, misture o arroz com o presunto, o milho e a cenoura.","Acrescente o creme de leite e o requeijão.","Tempere a gosto e misture bem até ficar cremoso.","Transfira para um refratário untado.","Cubra com fatias de mussarela e polvilhe parmesão.","Leve ao forno a 180 °C por 25 minutos ou até gratinar."],tips:["Use arroz do dia anterior — fica mais soltinho.","Adicione ervas frescas como salsinha para mais frescor.","Sirva como prato único com salada."],substitutions:["Presunto pode ser trocado por peito de peru.","Cenoura pode ser substituída por brócolis."],storage:"Refrigere por até 2 dias. Reaqueça no forno coberto com papel alumínio."}
+];
+
+const CATEGORIES=[
+{id:"lanches",name:"Lanches",icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18M5 11V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6M4 11l1 9h14l1-9"/></svg>`,img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80"},
+{id:"bolos",name:"Bolos e Doces",icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3"/><path d="M12 8v3"/><path d="M17 8v3"/><path d="M7 4h.01"/><path d="M12 4h.01"/><path d="M17 4h.01"/></svg>`,img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&q=80"},
+{id:"tortas",name:"Tortas",icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2v10l7 7"/></svg>`,img:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80"},
+{id:"sobremesas",name:"Sobremesas",icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.7 21a2 2 0 0 1-1.4-.6 2 2 0 0 1 0-2.8l9.9-9.9a2 2 0 0 1 2.8 0 2 2 0 0 1 0 2.8l-9.9 9.9A2 2 0 0 1 5.7 21Z"/><path d="M11 11 2 20"/><path d="m19.5 8.5 2-2a1 1 0 0 0 0-1.4l-2.6-2.6a1 1 0 0 0-1.4 0l-2 2"/></svg>`,img:"https://images.unsplash.com/photo-1551024506-0bccd828d307?w=600&q=80"},
+{id:"especiais",name:"Receitas Especiais",icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`,img:"https://images.unsplash.com/photo-1574894709920-11b28e7367e3?w=600&q=80"},
+{id:"tradicionais",name:"Receitas Tradicionais",icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 11h.01M11 15h.01M16 16a5 5 0 0 0-8 0"/><circle cx="12" cy="12" r="10"/></svg>`,img:"https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=600&q=80"}
+];
+
+const TIPS=[
+{title:"Como deixar o bolo fofinho",content:"O segredo está em não bater demais a massa após adicionar a farinha. Misture com movimentos suaves e envolventes. Adicione o fermento por último e use-o sempre fresco. Preaqueça o forno e não abra a porta nos primeiros 20 minutos."},
+{title:"Como evitar que o bolo fique solado",content:"Certifique-se de que o fermento está dentro da validade. Não bata a massa em excesso após adicionar a farinha. O forno deve estar na temperatura correta — use um termômetro se possível. Nunca abra o forno antes do tempo."},
+{title:"Como preparar uma massa de torta perfeita",content:"Use manteiga bem gelada e trabalhe a massa rapidamente para não aquecer. Deixe descansar na geladeira por 30 minutos antes de abrir. Fure o fundo com um garfo para evitar bolhas e asse com peso (feijão cru funciona)."},
+{title:"Como acertar o ponto do brigadeiro",content:"Use fogo baixo e mexa sem parar. O ponto é quando a massa começa a se soltar do fundo da panela e forma uma bola. Para enrolar, deixe esfriar completamente e unte as mãos com manteiga."},
+{title:"Como conservar bolos e sobremesas",content:"Bolos devem ser guardados em recipientes herméticos em temperatura ambiente (até 3 dias) ou refrigerados (até 5 dias). Sobremesas geladas sempre na geladeira. Para congelar, embale bem em filme plástico e papel alumínio."},
+{title:"Como escolher ingredientes de qualidade",content:"Verifique a validade dos produtos. Use ovos frescos (faça o teste do copo d'água). Prefira manteiga sem sal para maior controle do sabor. Chocolate em pó com maior teor de cacau faz diferença no resultado."},
+{title:"Como deixar o hambúrguer suculento",content:"Use carne com 20% de gordura. Não compacte demais ao modelar. Tempere apenas com sal e pimenta. Não pressione com a espátula durante o cozimento. Deixe descansar 2 minutos antes de montar."},
+{title:"Como acertar o ponto do pudim",content:"O banho-maria é essencial — a água deve cobrir metade da forma. Use forno a 180 °C e não exceda o tempo. O pudim está pronto quando o palito sai limpo. Refrigere por pelo menos 6 horas para a textura ideal."}
+];
+
+let state={view:'home',recipe:null,search:'',filter:'todos',categoryFilter:null,mobileMenu:false,scrolled:false,checkedIngredients:new Set(),currentStep:0,cookingMode:false};
+
+function getFilteredRecipes(){
+let r=[...RECIPES];
+if(state.search){const s=state.search.toLowerCase();r=r.filter(x=>x.name.toLowerCase().includes(s)||x.ingredients.join(' ').toLowerCase().includes(s)||x.category.toLowerCase().includes(s)||x.categoryLabel.toLowerCase().includes(s)||x.desc.toLowerCase().includes(s))}
+if(state.categoryFilter)r=r.filter(x=>x.category===state.categoryFilter);
+if(state.filter==='doces')r=r.filter(x=>['bolos','sobremesas'].includes(x.category)||x.name.toLowerCase().includes('torta de morango')||x.name.toLowerCase().includes('torta de limão'));
+if(state.filter==='salgadas')r=r.filter(x=>['lanches','especiais'].includes(x.category)||x.name.toLowerCase().includes('salgada')||x.name.toLowerCase().includes('frango'));
+if(state.filter==='faceis')r=r.filter(x=>x.difficulty==='Fácil');
+if(state.filter==='rapidas'){const parse=t=>{const m=t.match(/(\d+)/);return m?parseInt(m[1]):999};r=r.filter(x=>{const p=parse(x.prepTime),c=x.cookTime==='—'?0:parse(x.cookTime);return(p+c)<=30});r.sort((a,b)=>{const pa=a.prepTime.match(/\d+/),pb=b.prepTime.match(/\d+/);return(pa?+pa[0]:0)-(pb?+pb[0]:0)})}
+return r;
+}
+
+function navigate(view,data){
+state.view=view;
+state.recipe=data||null;
+state.mobileMenu=false;
+state.checkedIngredients=new Set();
+state.currentStep=0;
+state.cookingMode=false;
+window.scrollTo({top:0,behavior:'smooth'});
+if(view==='recipe'&&data)location.hash=data.slug;
+else if(view==='home')location.hash='';
+else if(view==='recipes')location.hash='receitas';
+else if(view==='tips')location.hash='dicas';
+else if(view==='category'&&state.categoryFilter)location.hash='categoria-'+state.categoryFilter;
+render();
+}
+
+function renderHeader(){
+return`<nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${state.scrolled?'bg-white/95 backdrop-blur-md shadow-lg':'bg-choco-900'}" id="mainNav">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="flex items-center justify-between h-16 lg:h-20">
+<button onclick="navigate('home')" class="flex items-center gap-2 group cursor-pointer bg-transparent border-0 p-0">
+<span class="font-display text-xl lg:text-2xl font-bold ${state.scrolled?'text-choco-900':'text-white'} tracking-wide">LAVEN</span>
+<span class="font-display text-xl lg:text-2xl font-light ${state.scrolled?'text-gold-500':'text-gold-400'}">FOODS</span>
+</button>
+<div class="hidden lg:flex items-center gap-1">
+${[{l:'Início',v:'home'},{l:'Todas as Receitas',v:'recipes'},{l:'Bolos e Doces',v:'cat-bolos'},{l:'Tortas',v:'cat-tortas'},{l:'Sobremesas',v:'cat-sobremesas'},{l:'Lanches',v:'cat-lanches'},{l:'Dicas Culinárias',v:'tips'}].map(n=>`<button onclick="${n.v.startsWith('cat-')?`state.categoryFilter='${n.v.replace('cat-','')}';navigate('category')`:`navigate('${n.v==='tips'?'tips':n.v==='recipes'?'recipes':'home'}')`}" class="px-3 py-2 text-sm font-medium ${state.scrolled?'text-choco-800 hover:text-gold-500':'text-cream-200 hover:text-gold-400'} transition-colors rounded-lg hover:bg-black/5 cursor-pointer bg-transparent border-0">${n.l}</button>`).join('')}
+<button onclick="document.getElementById('vip-section').scrollIntoView({behavior:'smooth'})" class="ml-2 px-4 py-2 rounded-lg text-sm font-bold btn-gold border-0 cursor-pointer">Acesso VIP</button>
+</div>
+<div class="flex items-center gap-3">
+<button onclick="navigate('recipes');setTimeout(()=>{const el=document.getElementById('searchInput');if(el)el.focus()},100)" class="p-2 rounded-full ${state.scrolled?'text-choco-800 hover:bg-choco-900/5':'text-cream-200 hover:bg-white/10'} transition-colors cursor-pointer bg-transparent border-0" aria-label="Pesquisar">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+</button>
+<button onclick="state.mobileMenu=!state.mobileMenu;render()" class="lg:hidden p-2 rounded-lg ${state.scrolled?'text-choco-800':'text-cream-200'} transition-colors cursor-pointer bg-transparent border-0" aria-label="Menu">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${state.mobileMenu?'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>':'<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>'}</svg>
+</button>
+</div>
+</div>
+</div>
+${state.mobileMenu?`<div class="lg:hidden bg-white border-t border-cream-200 shadow-xl menu-anim">
+<div class="px-4 py-3 space-y-1">
+${[{l:'Início',v:'home'},{l:'Todas as Receitas',v:'recipes'},{l:'Bolos e Doces',v:'cat-bolos'},{l:'Tortas',v:'cat-tortas'},{l:'Sobremesas',v:'cat-sobremesas'},{l:'Lanches',v:'cat-lanches'},{l:'Receitas Especiais',v:'cat-especiais'},{l:'Dicas Culinárias',v:'tips'}].map(n=>`<button onclick="${n.v.startsWith('cat-')?`state.categoryFilter='${n.v.replace('cat-','')}';navigate('category')`:`navigate('${n.v==='tips'?'tips':n.v==='recipes'?'recipes':'home'}')`}" class="block w-full text-left px-4 py-3 text-choco-800 hover:bg-cream-100 rounded-lg font-medium transition-colors cursor-pointer bg-transparent border-0">${n.l}</button>`).join('')}
+</div>
+</div>`:''}
+</nav>`;
+}
+
+function renderHero(){
+return`<section class="relative min-h-[85vh] flex items-center bg-choco-900 overflow-hidden pt-20">
+<div class="absolute inset-0 bg-gradient-to-br from-choco-900 via-choco-800 to-choco-700"></div>
+<div class="absolute inset-0 opacity-20" style="background-image:url('https://images.unsplash.com/photo-1495147466023-ac5c588e2e94?w=1400&q=60');background-size:cover;background-position:center"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-choco-900/90 via-choco-900/40 to-transparent"></div>
+<div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-20 lg:py-28">
+<div class="max-w-3xl fade-in">
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gold-500/15 border border-gold-500/30 mb-8">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" class="text-gold-400"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+<span class="text-gold-300 text-sm font-medium tracking-wide">MAIS DE 200 RECEITAS EXCLUSIVAS</span>
+</div>
+<h1 class="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold text-white leading-tight mb-6">
+Receitas especiais para transformar seus <span class="text-gold-400 italic">momentos</span>.
+</h1>
+<p class="text-lg sm:text-xl text-cream-300/80 leading-relaxed mb-10 max-w-2xl">
+Descubra receitas deliciosas, aprenda cada etapa do preparo e leve mais sabor para sua cozinha.
+</p>
+<div class="flex flex-wrap gap-4">
+<button onclick="navigate('recipes')" class="btn-gold px-8 py-4 rounded-xl font-semibold text-sm tracking-wide uppercase cursor-pointer border-0">Explorar Receitas</button>
+<button onclick="document.getElementById('vip-section').scrollIntoView({behavior:'smooth'})" class="btn-outline px-8 py-4 rounded-xl font-semibold text-sm tracking-wide uppercase cursor-pointer bg-transparent" style="border-color:#fff;color:#fff;animation:pulse 2s infinite">Quero Acesso VIP</button>
+</div>
+</div>
+</div>
+<div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C69A52" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+</div>
+</section>`;
+}
+
+function renderCategories(){
+return`<section class="py-20 lg:py-28 bg-white">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="text-center mb-16 fade-in">
+<span class="text-gold-500 font-medium text-sm tracking-widest uppercase">Explore por categoria</span>
+<h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-choco-900 mt-3">Encontre a receita perfeita</h2>
+<div class="w-16 h-1 bg-gold-500 mx-auto mt-6 rounded-full"></div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-4 lg:gap-6">
+${CATEGORIES.map(c=>`<button onclick="state.categoryFilter='${c.id}';navigate('category')" class="group relative rounded-2xl overflow-hidden aspect-[4/3] card-hover img-zoom cursor-pointer border-0 p-0 text-left bg-transparent">
+<img src="${c.img}" alt="${c.name}" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+<div class="absolute inset-0 bg-gradient-to-t from-choco-900/80 via-choco-900/20 to-transparent group-hover:from-choco-900/90 transition-all duration-500"></div>
+<div class="absolute bottom-0 left-0 right-0 p-4 lg:p-6">
+<div class="text-gold-400 mb-2">${c.icon}</div>
+<h3 class="font-display text-lg lg:text-xl font-semibold text-white">${c.name}</h3>
+<span class="inline-flex items-center gap-1 text-gold-300 text-sm mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+Explorar <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+</span>
+</div>
+</button>`).join('')}
+</div>
+</div>
+</section>`;
+}
+
+function renderRecipeCard(r){
+return`<article class="card-hover rounded-2xl overflow-hidden bg-white shadow-sm border border-cream-200/50 cursor-pointer group" onclick="navigate('recipe',RECIPES.find(x=>x.id===${r.id}))">
+<div class="img-zoom aspect-[4/3] relative">
+<img src="${r.img}" alt="${r.name}" class="w-full h-full object-cover" loading="lazy">
+<div class="absolute top-3 left-3">
+<span class="px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold text-choco-800">${r.categoryLabel}</span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="px-3 py-1 rounded-full bg-gold-500/90 text-xs font-semibold text-white">${r.difficulty}</span>
+</div>
+</div>
+<div class="p-5 lg:p-6">
+<h3 class="font-display text-lg lg:text-xl font-semibold text-choco-900 mb-2 group-hover:text-gold-500 transition-colors">${r.name}</h3>
+<p class="text-sm text-choco-800/60 leading-relaxed mb-4 line-clamp-2">${r.desc}</p>
+<div class="flex items-center gap-4 text-xs text-choco-800/50">
+<span class="flex items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>${r.prepTime}</span>
+<span class="flex items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${r.servings}</span>
+</div>
+</div>
+</article>`;
+}
+
+function renderPopular(){
+const popular=RECIPES.filter(r=>[5,13,2,9,17].includes(r.id));
+return`<section id="populares" class="py-20 lg:py-28 bg-cream-100">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="text-center mb-16 fade-in">
+<span class="text-gold-500 font-medium text-sm tracking-widest uppercase">Favoritas dos nossos visitantes</span>
+<h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-choco-900 mt-3">Receitas mais populares</h2>
+<div class="w-16 h-1 bg-gold-500 mx-auto mt-6 rounded-full"></div>
+</div>
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+${popular.map(r=>`<div class="fade-in">${renderRecipeCard(r)}</div>`).join('')}
+</div>
+<div class="text-center mt-12">
+<button onclick="navigate('recipes')" class="btn-gold px-8 py-4 rounded-xl font-semibold text-sm tracking-wide uppercase cursor-pointer border-0">Ver Todas as Receitas</button>
+</div>
+</div>
+</section>`;
+}
+
+function renderHighlight(){
+return`<section class="relative py-28 lg:py-36 overflow-hidden">
+<div class="absolute inset-0 bg-choco-900"></div>
+<div class="absolute inset-0 opacity-15" style="background-image:url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1400&q=60');background-size:cover;background-position:center"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-choco-900/95 to-choco-900/70"></div>
+<div class="relative max-w-4xl mx-auto px-4 sm:px-6 text-center fade-in">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C69A52" stroke-width="1.5" class="mx-auto mb-8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+<h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-6">
+Todo grande sabor começa com<br>uma <span class="text-gold-400 italic">boa receita</span>.
+</h2>
+<p class="text-lg text-cream-300/70 max-w-2xl mx-auto mb-10">
+Na Laven Foods, acreditamos que cozinhar é um ato de amor. Cada receita foi pensada para que você conquiste a cozinha com confiança.
+</p>
+<button onclick="navigate('recipes')" class="btn-gold px-10 py-4 rounded-xl font-semibold text-sm tracking-wide uppercase cursor-pointer border-0">Explorar Todas as Receitas</button>
+</div>
+</section>`;
+}
+
+function renderVipOffer(){
+return`<section id="vip-section" class="py-20 lg:py-28 relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-br from-choco-900 via-choco-800 to-choco-700"></div>
+<div class="absolute inset-0 opacity-10" style="background-image:url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1400&q=60');background-size:cover;background-position:center"></div>
+<div class="relative max-w-6xl mx-auto px-4 sm:px-6">
+<div class="text-center mb-16 fade-in">
+<div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gold-500/20 border border-gold-500/40 mb-6">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" class="text-gold-400"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+<span class="text-gold-300 text-sm font-semibold tracking-wider uppercase">Oferta Exclusiva</span>
+</div>
+<h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">Acesso VIP <span class="shimmer-text">Laven Foods</span></h2>
+<p class="text-lg text-cream-300/70 max-w-2xl mx-auto">Desbloqueie o acesso completo a mais de 200 receitas exclusivas, e-book especial, dicas de confeitaria profissional e nossa comunidade VIP.</p>
+</div>
+<div class="grid md:grid-cols-3 gap-6 lg:gap-8 mb-14">
+${[{icon:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 10h8"/><path d="M8 14h4"/>',title:'E-book Exclusivo',desc:'Mais de 200 receitas completas com fotos passo a passo, dicas profissionais e segredos de confeitaria que você não encontra em lugar nenhum.'},{icon:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',title:'Comunidade VIP',desc:'Acesse nosso grupo exclusivo com suporte direto, troca de experiências e desafios culinários semanais com prêmios.'},{icon:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',title:'Atualizações Semanais',desc:'Receba receitas novas toda semana direto no seu e-mail, com vídeos explicativos e cardápios planejados para a sua rotina.'}].map(b=>`<div class="fade-in bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 text-center card-hover">
+<div class="w-14 h-14 rounded-2xl bg-gold-500/20 flex items-center justify-center mx-auto mb-5">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#C69A52" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${b.icon}</svg>
+</div>
+<h3 class="font-display text-xl font-semibold text-white mb-3">${b.title}</h3>
+<p class="text-sm text-cream-300/60 leading-relaxed">${b.desc}</p>
+</div>`).join('')}
+</div>
+<div class="fade-in max-w-lg mx-auto bg-white rounded-3xl p-8 lg:p-10 shadow-2xl text-center">
+<div class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold uppercase tracking-wide mb-4">Vagas limitadas</div>
+<div class="mb-2">
+<span class="text-sm text-choco-800/40 line-through">De R$ 197,00</span>
+</div>
+<div class="flex items-baseline justify-center gap-1 mb-1">
+<span class="text-sm text-choco-800/60 font-medium">por apenas</span>
+</div>
+<div class="flex items-baseline justify-center gap-1 mb-6">
+<span class="text-2xl text-choco-900 font-bold">R$</span>
+<span class="text-6xl font-display font-bold text-choco-900">47</span>
+<span class="text-2xl text-choco-900 font-bold">,00</span>
+</div>
+<p class="text-xs text-choco-800/50 mb-6">Pagamento único · Acesso vitalício · Garantia de 7 dias</p>
+<a href="#" onclick="event.preventDefault();alert('Link de pagamento será configurado aqui.')" class="btn-gold block w-full py-4 rounded-xl font-bold text-base tracking-wide uppercase no-underline text-center cursor-pointer border-0" style="animation:pulse 2s infinite">QUERO MEU ACESSO VIP</a>
+<div class="flex items-center justify-center gap-4 mt-6 text-xs text-choco-800/40">
+<span class="flex items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Compra segura</span>
+<span class="flex items-center gap-1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>Acesso imediato</span>
+</div>
+</div>
+</div>
+</section>`;
+}
+
+function renderVipCTA(){
+return`<section class="py-16 bg-gradient-to-r from-gold-500 to-warm-500">
+<div class="max-w-4xl mx-auto px-4 sm:px-6 text-center fade-in">
+<h2 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4">Não perca essa oportunidade</h2>
+<p class="text-white/80 mb-8 max-w-xl mx-auto">Junte-se a milhares de pessoas que já transformaram sua cozinha com as receitas exclusivas da Laven Foods.</p>
+<a href="#" onclick="event.preventDefault();document.getElementById('vip-section').scrollIntoView({behavior:'smooth'})" class="inline-block bg-choco-900 text-white px-10 py-4 rounded-xl font-bold text-sm tracking-wide uppercase no-underline cursor-pointer hover:bg-choco-800 transition-colors">GARANTIR ACESSO VIP</a>
+</div>
+</section>`;
+}
+
+function renderTipsSection(){
+return`<section class="py-20 lg:py-28 bg-white">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="text-center mb-16 fade-in">
+<span class="text-gold-500 font-medium text-sm tracking-widest uppercase">Dicas da Laven</span>
+<h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-choco-900 mt-3">Os segredos de uma cozinha cheia de sabor</h2>
+<div class="w-16 h-1 bg-gold-500 mx-auto mt-6 rounded-full"></div>
+</div>
+<div class="grid md:grid-cols-2 gap-6">
+${TIPS.slice(0,4).map((t,i)=>`<div class="fade-in p-6 lg:p-8 rounded-2xl bg-cream-100 border border-cream-200/80 card-hover">
+<div class="flex items-start gap-4">
+<div class="w-10 h-10 rounded-xl bg-gold-500/10 flex items-center justify-center shrink-0">
+<span class="text-gold-500 font-display font-bold text-lg">${i+1}</span>
+</div>
+<div>
+<h3 class="font-display text-lg font-semibold text-choco-900 mb-3">${t.title}</h3>
+<p class="text-sm text-choco-800/70 leading-relaxed">${t.content}</p>
+</div>
+</div>
+</div>`).join('')}
+</div>
+<div class="text-center mt-10">
+<button onclick="navigate('tips')" class="btn-outline px-8 py-3 rounded-xl font-semibold text-sm tracking-wide cursor-pointer bg-transparent">Ver Todas as Dicas</button>
+</div>
+</div>
+</section>`;
+}
+
+function renderFooter(){
+return`<footer class="bg-choco-900 text-cream-300/70 pt-16 pb-8">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+<div class="lg:col-span-2">
+<div class="flex items-center gap-2 mb-4">
+<span class="font-display text-2xl font-bold text-white">LAVEN</span>
+<span class="font-display text-2xl font-light text-gold-400">FOODS</span>
+</div>
+<p class="text-sm leading-relaxed max-w-md">A Laven Foods acredita que a cozinha é um lugar de criatividade, carinho e boas experiências. Nosso propósito é compartilhar receitas práticas e deliciosas, ajudando pessoas a descobrirem novos sabores e transformarem momentos simples em experiências especiais.</p>
+</div>
+<div>
+<h4 class="font-display text-white font-semibold mb-4">Navegação</h4>
+<ul class="space-y-2 text-sm list-none p-0 m-0">
+<li><button onclick="navigate('home')" class="hover:text-gold-400 transition-colors cursor-pointer bg-transparent border-0 text-cream-300/70 p-0">Início</button></li>
+<li><button onclick="navigate('recipes')" class="hover:text-gold-400 transition-colors cursor-pointer bg-transparent border-0 text-cream-300/70 p-0">Todas as Receitas</button></li>
+<li><button onclick="navigate('tips')" class="hover:text-gold-400 transition-colors cursor-pointer bg-transparent border-0 text-cream-300/70 p-0">Dicas Culinárias</button></li>
+</ul>
+</div>
+<div>
+<h4 class="font-display text-white font-semibold mb-4">Categorias</h4>
+<ul class="space-y-2 text-sm list-none p-0 m-0">
+${CATEGORIES.map(c=>`<li><button onclick="state.categoryFilter='${c.id}';navigate('category')" class="hover:text-gold-400 transition-colors cursor-pointer bg-transparent border-0 text-cream-300/70 p-0">${c.name}</button></li>`).join('')}
+</ul>
+</div>
+</div>
+<div class="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream-300/40">
+<p>&copy; 2026 Laven Foods. Todos os direitos reservados.</p>
+<div class="flex gap-6">
+<span>Política de Privacidade</span>
+<span>Termos de Uso</span>
+</div>
+</div>
+</div>
+</footer>`;
+}
+
+function renderRecipesPage(){
+const filtered=getFilteredRecipes();
+const catName=state.categoryFilter?CATEGORIES.find(c=>c.id===state.categoryFilter)?.name:'Todas as Receitas';
+return`<section class="pt-24 lg:pt-28 pb-20 bg-cream-100 min-h-screen">
+<div class="max-w-7xl mx-auto px-4 sm:px-6">
+<div class="mb-10">
+<h1 class="font-display text-3xl sm:text-4xl font-bold text-choco-900 mb-2">${state.view==='category'?catName:'Todas as Receitas'}</h1>
+<p class="text-choco-800/60">${filtered.length} receita${filtered.length!==1?'s':''} encontrada${filtered.length!==1?'s':''}</p>
+</div>
+<div class="bg-white rounded-2xl p-4 lg:p-6 shadow-sm border border-cream-200/50 mb-10">
+<div class="flex flex-col lg:flex-row gap-4">
+<div class="relative flex-1">
+<svg class="absolute left-4 top-1/2 -translate-y-1/2 text-choco-800/30" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+<input id="searchInput" type="text" placeholder="Pesquisar receitas, ingredientes..." value="${state.search}" oninput="state.search=this.value;render()" class="w-full pl-12 pr-4 py-3 rounded-xl bg-cream-100 border border-cream-200 text-choco-900 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500/40 focus:border-gold-500 transition-all placeholder:text-choco-800/30">
+</div>
+<div class="flex flex-wrap gap-2">
+${[{l:'Todos',v:'todos'},{l:'Doces',v:'doces'},{l:'Salgadas',v:'salgadas'},{l:'Mais Fáceis',v:'faceis'},{l:'Rápidas',v:'rapidas'}].map(f=>`<button onclick="state.filter='${f.v}';render()" class="px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer border-0 ${state.filter===f.v?'bg-gold-500 text-white shadow-sm':'bg-cream-100 text-choco-800/70 hover:bg-cream-200'}">${f.l}</button>`).join('')}
+</div>
+</div>
+${state.categoryFilter?`<div class="mt-3 flex items-center gap-2">
+<span class="text-xs text-choco-800/50">Categoria:</span>
+<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gold-500/10 text-gold-500 text-xs font-medium">${catName}<button onclick="state.categoryFilter=null;navigate('recipes')" class="ml-1 cursor-pointer bg-transparent border-0 text-gold-500 p-0">&times;</button></span>
+</div>`:''}
+</div>
+${filtered.length===0?`<div class="text-center py-20"><svg class="mx-auto mb-4 text-choco-800/20" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><p class="text-choco-800/50 text-lg">Nenhuma receita encontrada.</p><p class="text-choco-800/30 text-sm mt-1">Tente outro termo de pesquisa ou filtro.</p></div>`:`<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">${filtered.map(r=>`<div class="fade-in">${renderRecipeCard(r)}</div>`).join('')}</div>`}
+</div>
+</section>`;
+}
+
+function renderRecipePage(){
+const r=state.recipe;if(!r)return'';
+const allIngredients=[...r.ingredients,...(r.cobertura||[]),...(r.creme||[]),...(r.coberturaFruta||[]),...(r.recheio||[])];
+const related=RECIPES.filter(x=>x.category===r.category&&x.id!==r.id).slice(0,3);
+return`<div class="progress-bar" id="readProgress" style="width:0"></div>
+<section class="pt-20 bg-cream-100">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 pt-6">
+<button onclick="history.back()" class="inline-flex items-center gap-2 text-choco-800/60 hover:text-gold-500 text-sm mb-6 transition-colors cursor-pointer bg-transparent border-0 p-0 no-print">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Voltar
+</button>
+</div>
+<div class="max-w-5xl mx-auto px-4 sm:px-6">
+<div class="rounded-3xl overflow-hidden shadow-xl mb-8 aspect-video">
+<img src="${r.imgLarge}" alt="${r.name}" class="w-full h-full object-cover">
+</div>
+</div>
+<div class="max-w-4xl mx-auto px-4 sm:px-6 pb-20">
+<div class="mb-8">
+<span class="inline-block px-3 py-1 rounded-full bg-gold-500/10 text-gold-500 text-xs font-semibold uppercase tracking-wide mb-4">${r.categoryLabel}</span>
+<h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-choco-900 mb-4">${r.name}</h1>
+<p class="text-lg text-choco-800/60 leading-relaxed">${r.desc}</p>
+</div>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
+${[{icon:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',label:'Preparo',val:r.prepTime},{icon:'<path d="M12 2v10l9 3-9 3v-6"/><path d="M4 14l8 3"/>',label:'Cozimento',val:r.cookTime},{icon:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>',label:'Rendimento',val:r.servings},{icon:'<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',label:'Dificuldade',val:r.difficulty}].map(m=>`<div class="bg-white rounded-xl p-4 text-center border border-cream-200/50"><svg class="mx-auto mb-2 text-gold-500" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${m.icon}</svg><p class="text-xs text-choco-800/50 mb-1">${m.label}</p><p class="font-semibold text-sm text-choco-900">${m.val}</p></div>`).join('')}
+</div>
+<div class="flex gap-3 mb-10 no-print">
+<button onclick="state.cookingMode=!state.cookingMode;render()" class="${state.cookingMode?'bg-gold-500 text-white':'bg-white text-choco-900 border border-cream-200'} px-5 py-3 rounded-xl text-sm font-semibold transition-all cursor-pointer flex items-center gap-2">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+${state.cookingMode?'Sair do Modo Preparo':'Modo de Preparo'}
+</button>
+<button onclick="window.print()" class="bg-white border border-cream-200 text-choco-900 px-5 py-3 rounded-xl text-sm font-semibold transition-all cursor-pointer flex items-center gap-2 hover:bg-cream-100">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+Imprimir
+</button>
+</div>
+${state.cookingMode?renderCookingMode(r):`
+<div class="grid lg:grid-cols-5 gap-10">
+<div class="lg:col-span-2">
+<div class="bg-white rounded-2xl p-6 lg:p-8 border border-cream-200/50 sticky top-24">
+<h2 class="font-display text-xl font-semibold text-choco-900 mb-6 flex items-center gap-2">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H2v7l6.29 6.29a1 1 0 0 0 1.42 0l5.58-5.58a1 1 0 0 0 0-1.42L9 5Z"/><path d="M6 9.01V9"/></svg>
+Ingredientes
+</h2>
+<ul class="space-y-3 list-none p-0 m-0">
+${allIngredients.map((ing,i)=>`<li class="flex items-start gap-3 cursor-pointer select-none ${state.checkedIngredients.has(i)?'checklist-item checked':''}" onclick="state.checkedIngredients.has(${i})?state.checkedIngredients.delete(${i}):state.checkedIngredients.add(${i});render()">
+<input type="checkbox" ${state.checkedIngredients.has(i)?'checked':''} class="mt-0.5 shrink-0 rounded" onclick="event.stopPropagation()">
+<span class="text-sm text-choco-800/80">${ing}</span>
+</li>`).join('')}
+</ul>
+${r.cobertura?`<h3 class="font-display text-sm font-semibold text-choco-900 mt-6 mb-3 uppercase tracking-wide">Cobertura</h3><p class="text-xs text-choco-800/50">Incluída acima</p>`:''}
+${r.creme?`<h3 class="font-display text-sm font-semibold text-choco-900 mt-6 mb-3 uppercase tracking-wide">Creme</h3><p class="text-xs text-choco-800/50">Incluído acima</p>`:''}
+${r.recheio?`<h3 class="font-display text-sm font-semibold text-choco-900 mt-6 mb-3 uppercase tracking-wide">Recheio</h3><p class="text-xs text-choco-800/50">Incluído acima</p>`:''}
+</div>
+</div>
+<div class="lg:col-span-3 space-y-10">
+<div>
+<h2 class="font-display text-2xl font-semibold text-choco-900 mb-8 flex items-center gap-3">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+Modo de Preparo
+</h2>
+<div class="space-y-6">
+${r.steps.map((s,i)=>`<div class="flex gap-4 fade-in">
+<div class="w-8 h-8 rounded-full bg-gold-500 text-white flex items-center justify-center shrink-0 text-sm font-bold">${i+1}</div>
+<div class="pt-1"><p class="text-choco-800/80 leading-relaxed">${s}</p></div>
+</div>`).join('')}
+</div>
+</div>
+<div class="bg-gold-500/5 rounded-2xl p-6 lg:p-8 border border-gold-500/15">
+<h3 class="font-display text-lg font-semibold text-choco-900 mb-4 flex items-center gap-2">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C69A52" stroke-width="2"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+Dicas da Laven Foods
+</h3>
+<ul class="space-y-2 list-none p-0 m-0">
+${r.tips.map(t=>`<li class="flex items-start gap-2 text-sm text-choco-800/70"><span class="text-gold-500 mt-0.5">•</span>${t}</li>`).join('')}
+</ul>
+</div>
+<div class="grid sm:grid-cols-2 gap-6">
+<div class="bg-white rounded-2xl p-6 border border-cream-200/50">
+<h3 class="font-display text-base font-semibold text-choco-900 mb-3">Substituições</h3>
+<ul class="space-y-2 list-none p-0 m-0">
+${r.substitutions.map(s=>`<li class="text-sm text-choco-800/70 flex items-start gap-2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C69A52" stroke-width="2" class="shrink-0 mt-0.5"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>${s}</li>`).join('')}
+</ul>
+</div>
+<div class="bg-white rounded-2xl p-6 border border-cream-200/50">
+<h3 class="font-display text-base font-semibold text-choco-900 mb-3">Conservação</h3>
+<p class="text-sm text-choco-800/70 leading-relaxed">${r.storage}</p>
+</div>
+</div>
+</div>
+</div>
+`}
+${related.length>0?`<div class="mt-16 pt-10 border-t border-cream-200">
+<h2 class="font-display text-2xl font-semibold text-choco-900 mb-8">Receitas Relacionadas</h2>
+<div class="grid sm:grid-cols-3 gap-6">${related.map(x=>renderRecipeCard(x)).join('')}</div>
+</div>`:''}
+</div>
+</section>`;
+}
+
+function renderCookingMode(r){
+const s=r.steps[state.currentStep]||'';
+return`<div class="bg-white rounded-3xl p-8 lg:p-12 border border-cream-200/50 shadow-lg text-center">
+<div class="mb-8">
+<span class="text-gold-500 text-sm font-medium uppercase tracking-widest">Etapa ${state.currentStep+1} de ${r.steps.length}</span>
+<div class="w-full bg-cream-200 rounded-full h-2 mt-4">
+<div class="bg-gold-500 h-2 rounded-full transition-all duration-500" style="width:${((state.currentStep+1)/r.steps.length)*100}%"></div>
+</div>
+</div>
+<p class="text-xl lg:text-2xl text-choco-900 leading-relaxed max-w-2xl mx-auto mb-12 font-display">${s}</p>
+<div class="flex items-center justify-center gap-4">
+<button onclick="if(state.currentStep>0){state.currentStep--;render()}" class="px-6 py-3 rounded-xl ${state.currentStep===0?'bg-cream-200 text-choco-800/30 cursor-not-allowed':'bg-cream-100 text-choco-800 hover:bg-cream-200 cursor-pointer'} border-0 font-semibold text-sm transition-all flex items-center gap-2" ${state.currentStep===0?'disabled':''}>
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/></svg>Anterior
+</button>
+<span class="w-12 h-12 rounded-full step-active flex items-center justify-center font-bold text-lg">${state.currentStep+1}</span>
+<button onclick="if(state.currentStep<${r.steps.length-1}){state.currentStep++;render()}" class="px-6 py-3 rounded-xl ${state.currentStep===r.steps.length-1?'bg-cream-200 text-choco-800/30 cursor-not-allowed':'btn-gold cursor-pointer'} border-0 font-semibold text-sm transition-all flex items-center gap-2" ${state.currentStep===r.steps.length-1?'disabled':''}>
+Próxima<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 5 7 7-7 7"/></svg>
+</button>
+</div>
+</div>`;
+}
+
+function renderTipsPage(){
+return`<section class="pt-24 lg:pt-28 pb-20 bg-cream-100 min-h-screen">
+<div class="max-w-4xl mx-auto px-4 sm:px-6">
+<div class="mb-12">
+<span class="text-gold-500 font-medium text-sm tracking-widest uppercase">Dicas da Laven</span>
+<h1 class="font-display text-3xl sm:text-4xl font-bold text-choco-900 mt-3">Os segredos de uma cozinha cheia de sabor</h1>
+<div class="w-16 h-1 bg-gold-500 mt-6 rounded-full"></div>
+</div>
+<div class="space-y-6">
+${TIPS.map((t,i)=>`<div class="fade-in bg-white rounded-2xl p-6 lg:p-8 border border-cream-200/50 card-hover">
+<div class="flex items-start gap-5">
+<div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-500 to-gold-400 flex items-center justify-center shrink-0">
+<span class="text-white font-display font-bold text-lg">${i+1}</span>
+</div>
+<div>
+<h2 class="font-display text-xl font-semibold text-choco-900 mb-3">${t.title}</h2>
+<p class="text-choco-800/70 leading-relaxed">${t.content}</p>
+</div>
+</div>
+</div>`).join('')}
+</div>
+</div>
+</section>`;
+}
+
+function render(){
+const app=document.getElementById('app');
+let html=renderHeader();
+if(state.view==='home'){
+html+=renderHero()+renderCategories()+renderVipOffer()+renderPopular()+renderHighlight()+renderTipsSection()+renderVipCTA();
+}else if(state.view==='recipes'||state.view==='category'){
+html+=renderRecipesPage();
+}else if(state.view==='recipe'){
+html+=renderRecipePage();
+}else if(state.view==='tips'){
+html+=renderTipsPage();
+}
+html+=renderFooter();
+app.innerHTML=html;
+requestAnimationFrame(()=>{
+document.querySelectorAll('.fade-in').forEach(el=>{
+const obs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})},{threshold:0.1});
+obs.observe(el);
+});
+});
+}
+
+window.addEventListener('scroll',()=>{
+const wasScrolled=state.scrolled;
+state.scrolled=window.scrollY>50;
+if(wasScrolled!==state.scrolled){
+const nav=document.getElementById('mainNav');
+if(nav){
+nav.className=`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${state.scrolled?'bg-white/95 backdrop-blur-md shadow-lg':'bg-choco-900'}`;
+nav.querySelectorAll('[data-nav-text]').forEach(el=>{
+el.className=state.scrolled?'text-choco-800':'text-cream-200';
+});
+}
+}
+const prog=document.getElementById('readProgress');
+if(prog){
+const h=document.documentElement.scrollHeight-window.innerHeight;
+prog.style.width=h>0?((window.scrollY/h)*100)+'%':'0';
+}
+});
+
+window.addEventListener('hashchange',()=>{
+const h=location.hash.slice(1);
+if(!h){navigate('home');return}
+if(h==='receitas'){navigate('recipes');return}
+if(h==='dicas'){navigate('tips');return}
+if(h.startsWith('categoria-')){state.categoryFilter=h.replace('categoria-','');navigate('category');return}
+const recipe=RECIPES.find(r=>r.slug===h);
+if(recipe)navigate('recipe',recipe);
+});
+
+function init(){
+const h=location.hash.slice(1);
+if(h==='receitas'){state.view='recipes'}
+else if(h==='dicas'){state.view='tips'}
+else if(h.startsWith('categoria-')){state.categoryFilter=h.replace('categoria-','');state.view='category'}
+else{const recipe=RECIPES.find(r=>r.slug===h);if(recipe){state.view='recipe';state.recipe=recipe}}
+render();
+}
+
+window.RECIPES=RECIPES;
+init();
+</script>
+</body>
+</html>
